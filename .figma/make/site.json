@@ -1,0 +1,10 @@
+{
+  "description": "Manage Motobond Industries’ industrial tape inventory with employee and admin tools for tracking rolls, stock movements, vendors, purchases, and cutting operations.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
