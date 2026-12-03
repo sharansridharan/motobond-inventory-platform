@@ -23,7 +23,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   }
 
   if (err instanceof mongoose.Error.ValidationError) {
-    const details = Object.values(err.errors).map((e) => e.message);
+    const details = Object.values(err.errors).map(
+      (e) => (e as { message?: string }).message || String(e),
+    );
     res.status(400).json({
       success: false,
       error: {
