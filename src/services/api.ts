@@ -1,9 +1,17 @@
 import type { TapeProduct } from "../data/catalogSeed";
 import type { CreateVendorInput, VendorRecord } from "../data/vendorSeed";
 
-const API_BASE_URL = String(
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api",
-).replace(/\/+$/, "");
+function normalizeApiBaseUrl(rawUrl?: string): string {
+  const trimmed = String(rawUrl || "http://localhost:5000/api")
+    .trim()
+    .replace(/\/+$/, "");
+  if (!trimmed) {
+    return "http://localhost:5000/api";
+  }
+  return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
+}
+
+const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 const TOKEN_STORAGE_KEY = "motobond_auth_token";
 const USER_STORAGE_KEY = "motobond_auth_user";

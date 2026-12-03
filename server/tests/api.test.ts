@@ -347,5 +347,19 @@ describe("Motobond Inventory API Integration Suite", () => {
       healthRes.headers["access-control-allow-origin"],
       "https://motobond-inventory-platform.vercel.app",
     );
+
+    const previewOrigin = "https://motobond-inventory-platform-oonh6vysw-sharansridharan.vercel.app";
+    const previewPreflight = await request(app)
+      .options("/api/products")
+      .set("Origin", previewOrigin)
+      .set("Access-Control-Request-Method", "GET")
+      .expect(204);
+    assert.equal(previewPreflight.headers["access-control-allow-origin"], previewOrigin);
+
+    await request(app)
+      .options("/api/products")
+      .set("Origin", "https://evil.example.com")
+      .set("Access-Control-Request-Method", "GET")
+      .expect(403);
   });
 });

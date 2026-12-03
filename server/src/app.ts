@@ -5,6 +5,18 @@ import apiRouter from "./routes/index.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import { AppError } from "./utils/http.js";
 
+const VERCEL_PREVIEW_ORIGIN_PATTERN =
+  /^https:\/\/motobond-inventory-platform(?:-[a-z0-9-]+)?\.vercel\.app$/i;
+
+function isAllowedCorsOrigin(origin: string, corsOrigins: string[]): boolean {
+  const normalizedOrigin = origin.replace(/\/+$/, "");
+  return (
+    corsOrigins.includes("*") ||
+    corsOrigins.includes(normalizedOrigin) ||
+    VERCEL_PREVIEW_ORIGIN_PATTERN.test(normalizedOrigin)
+  );
+}
+
 export function createApp() {
   const app = express();
   const { corsOrigins } = getEnvConfig();
@@ -12,8 +24,7 @@ export function createApp() {
   const corsOptions: cors.CorsOptions = {
     origin(origin, callback) {
       if (!origin) return callback(null, true);
-      const normalizedOrigin = origin.replace(/\/+$/, "");
-      if (corsOrigins.includes("*") || corsOrigins.includes(normalizedOrigin)) {
+      if (isAllowedCorsOrigin(origin, corsOrigins)) {
         return callback(null, true);
       }
       return callback(new AppError(`Origin "${origin}" is not allowed by CORS.`, 403, "CORS_DENIED"));
