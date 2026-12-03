@@ -327,4 +327,25 @@ describe("Motobond Inventory API Integration Suite", () => {
 
     process.env.ALLOW_DIRECT_PORTAL_ACCESS = "false";
   });
+
+  it("allows CORS preflight and API requests from https://motobond-inventory-platform.vercel.app", async () => {
+    const preflight = await request(app)
+      .options("/api/products")
+      .set("Origin", "https://motobond-inventory-platform.vercel.app")
+      .set("Access-Control-Request-Method", "GET")
+      .expect(204);
+    assert.equal(
+      preflight.headers["access-control-allow-origin"],
+      "https://motobond-inventory-platform.vercel.app",
+    );
+
+    const healthRes = await request(app)
+      .get("/api/health")
+      .set("Origin", "https://motobond-inventory-platform.vercel.app")
+      .expect(200);
+    assert.equal(
+      healthRes.headers["access-control-allow-origin"],
+      "https://motobond-inventory-platform.vercel.app",
+    );
+  });
 });

@@ -32,14 +32,24 @@ export interface ServerConfig {
   seedEmployeePassword: string;
 }
 
+const DEFAULT_CORS_ORIGINS = [
+  "https://motobond-inventory-platform.vercel.app",
+  "http://localhost:8443",
+  "http://127.0.0.1:8443",
+  "http://localhost:5173",
+];
+
 function parseOrigins(raw?: string): string[] {
-  if (!raw || !raw.trim()) {
-    return ["http://localhost:8443", "http://127.0.0.1:8443", "http://localhost:5173"];
+  const configured = raw
+    ? raw
+        .split(",")
+        .map((item) => item.trim().replace(/\/+$/, ""))
+        .filter(Boolean)
+    : [];
+  if (configured.includes("*")) {
+    return ["*"];
   }
-  return raw
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
+  return Array.from(new Set([...DEFAULT_CORS_ORIGINS, ...configured]));
 }
 
 export function getEnvConfig(): ServerConfig {
